@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Вхід | Marketplace</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background: #f0f2f5; margin: 0; }
+        .login-card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 300px; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: #2563eb; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        .error { color: red; font-size: 14px; display: none; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <h2>Вхід</h2>
+    <div id="errorMsg" class="error">Невірний логін або пароль</div>
+    <form id="loginForm">
+        <input type="email" id="email" name="username" placeholder="Email" required>
+        <input type="password" id="password" name="password" placeholder="Пароль" required>
+        <button type="submit">Увійти</button>
+    </form>
+    <p><a href="index.html">Повернутися до товарів</a></p>
+</div>
+
+<script>
+    document.getElementById('loginForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const errorMsg = document.getElementById('errorMsg');
+    const formData = new URLSearchParams();
+    formData.append('username', document.getElementById('email').value);
+    formData.append('password', document.getElementById('password').value);
+
+    try {
+        const response = await fetch('http://localhost:8080/api/login', {
+            method: 'POST',
+            body: formData,
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            credentials: 'include' // Передаємо куки
+        });
+
+        console.log("Статус логіну:", response.status);
+
+        if (response.ok) {
+            // ПЕРЕВІРКА: чи з'явилася кука?
+            console.log("Cookies:", document.cookie);
+            window.location.href = 'index.html';
+        } else {
+            errorMsg.style.display = 'block';
+        }
+    } catch (error) {
+        console.error("Помилка:", error);
+    }
+};
+</script>
+
+</body>
+</html>

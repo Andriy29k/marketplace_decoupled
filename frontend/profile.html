@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Мій профіль | Marketplace</title>
+    <style>
+        :root { --primary: #2563eb; --bg: #f8fafc; --text: #1e293b; --error: #ef4444; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; }
+
+        .profile-header { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .user-details h1 { margin: 0; font-size: 1.5rem; }
+        .user-details p { color: #64748b; margin: 5px 0 0 0; }
+
+        .actions { display: flex; gap: 10px; }
+        button { padding: 10px 20px; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; transition: 0.2s; }
+        .btn-add { background: var(--primary); color: white; }
+        .btn-home { background: #e2e8f0; color: var(--text); text-decoration: none; padding: 10px 20px; border-radius: 6px; font-size: 14px; }
+
+        .my-products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+        .product-card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.05); position: relative; }
+        .product-img { width: 100%; height: 180px; object-fit: cover; }
+        .product-info { padding: 15px; }
+        .btn-delete { background: var(--error); color: white; width: 100%; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <a href="index.html" class="btn-home">← На головну</a>
+
+    <div class="profile-header">
+        <div class="user-details" id="userInfo">
+            <h1>Завантаження...</h1>
+        </div>
+        <div class="actions">
+            <button class="btn-add" onclick="location.href='add-product.html'">+ Додати товар</button>
+        </div>
+    </div>
+
+    <h2>Мої оголошення</h2>
+    <div id="myProducts" class="my-products-grid">
+        <p>У вас поки немає доданих товарів.</p>
+    </div>
+</div>
+
+<script>
+    const BASE_URL = "http://localhost:8080/api";
+
+    async function loadProfile() {
+        try {
+            // Ми використовуємо той самий запит до /products,
+            // бо він повертає об'єкт user зі списком його товарів (якщо залогінений)
+            const response = await fetch(`${BASE_URL}/products`, { credentials: 'include' });
+            const data = await response.json();
+
+            if (!data.user || !data.user.email) {
+                alert("Ви не авторизовані!");
+                location.href = 'login.html';
+                return;
+            }
+
+            renderProfile(data.user);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    function renderProfile(user) {
+        document.getElementById('userInfo').innerHTML = `
+            <h1>${user.name}</h1>
+            <p>📧 ${user.email} | 📞 ${user.phoneNumber}</p>
+        `;
+
+        const grid = document.getElementById('myProducts');
+        if (!user.products || user.products.length === 0) {
+            grid.innerHTML = "<p>Ви ще не додали жодного товару.</p>";
+            return;
+        }
+
+        grid.innerHTML = user.products.map(p => `
+            <div class="product-card">
+                <img class="product-img" src="${p.previewImageId ? BASE_URL + '/images/' + p.previewImageId : 'https://via.placeholder.com/300x200'}" alt="${p.title}">
+                <div class="product-info">
+                    <h3 style="margin:0">${p.title}</h3>
+                    <div style="color:var(--primary); font-weight:bold; margin: 5px 0;">${p.price} грн</div>
+                    <button class="btn-delete" onclick="deleteProduct(${p.id})">Видалити</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function deleteProduct(id) {
+        if (!confirm("Ви впевнені, що хочете видалити цей товар?")) return;
+
+        try {
+            const response = await fetch(`${BASE_URL}/products/delete/${id}`, {
+                method: 'POST',
+                credentials: 'include'
+            });
+            if (response.ok) {
+                location.reload();
+            } else {
+                alert("Помилка при видаленні.");
+            }
+        } catch (e) {
+            alert("Сервер не відповідає.");
+        }
+    }
+
+    loadProfile();
+</script>
+</body>
+</html>
