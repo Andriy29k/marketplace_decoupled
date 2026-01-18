@@ -10,4 +10,4 @@ async function getProducts() {
     return await response.json();
 }
 
-export { API_URL, getProducts };
+export { BASE_URL, getProducts };
