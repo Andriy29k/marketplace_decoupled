@@ -1,13 +1,10 @@
-const BASE_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+export const BASE_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
     ? "http://localhost:8080/api"
     : "/api";
 
-async function getProducts() {
-    const response = await fetch(`${API_URL}/products`, {
-        method: 'GET',
-        credentials: 'include'
-    });
-    return await response.json();
-}
+export async function apiFetch(endpoint, options = {}) {
+    const url = endpoint.startsWith('http') ? endpoint : `${BASE_URL}${endpoint}`;
 
-export { BASE_URL, getProducts };
+    options.credentials = 'include';
+    return fetch(url, options);
+}
