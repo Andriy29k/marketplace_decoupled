@@ -23,30 +23,7 @@
     <p style="text-align:center"><a href="login.html">Вже є акаунт? Увійти</a></p>
 </div>
 
-<script>
-    document.getElementById('regForm').onsubmit = async (e) => {
-        e.preventDefault();
-        
-        const userDto = {
-            name: document.getElementById('name').value,
-            email: document.getElementById('email').value,
-            phoneNumber: document.getElementById('phoneNumber').value,
-            password: document.getElementById('password').value
-        };
+<script type="module" src="js/registration.js"></script>
 
-        const response = await fetch('http://localhost:8080/api/registration', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(userDto)
-        });
-
-        if (response.ok) {
-            alert("Реєстрація успішна! Тепер увійдіть.");
-            window.location.href = 'login.html';
-        } else {
-            alert("Помилка реєстрації. Можливо, такий email вже існує.");
-        }
-    };
-</script>
 </body>
 </html>

@@ -1,27 +1,42 @@
+import { BASE_URL, apiFetch } from './api.js';
+
 document.getElementById('productForm').onsubmit = async (e) => {
     e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerText = "Завантаження...";
 
     const formData = new FormData();
     formData.append('title', document.getElementById('title').value);
     formData.append('price', document.getElementById('price').value);
-    formData.append('description', document.getElementById('description').value);
     formData.append('city', document.getElementById('city').value);
+    formData.append('description', document.getElementById('description').value);
 
-    const fileInput = document.getElementById('file1');
-    if (fileInput.files[0]) {
-        formData.append('file1', fileInput.files[0]);
-    }
-
-    const response = await fetch('http://localhost:8080/api/products/create', {
-        method: 'POST',
-        body: formData,
-        credentials: 'include'
+    ['file1', 'file2', 'file3'].forEach(id => {
+        const file = document.getElementById(id).files[0];
+        if (file) formData.append(id, file);
     });
 
-    if (response.ok) {
-        alert("Товар створено!");
-        location.reload();
-    } else {
-        alert("Помилка! Перевір консоль.");
+    try {
+        const response = await apiFetch('/products/create', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (response.ok) {
+            alert("Товар успішно додано!");
+            location.href = 'profile.html';
+        } else if (response.status === 401 || response.status === 403) {
+            alert("Потрібна авторизація.");
+            location.href = 'login.html';
+        } else {
+            alert("Помилка при створенні.");
+        }
+    } catch (error) {
+        console.error(error);
+        alert("Сервер недоступний.");
+    } finally {
+        btn.disabled = false;
+        btn.innerText = "Опублікувати";
     }
 };

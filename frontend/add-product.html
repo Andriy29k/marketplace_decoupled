@@ -59,54 +59,6 @@
     </form>
     <a href="profile.html" class="back-link">← Скасувати та повернутися</a>
 </div>
-
-<script>
-    const BASE_URL = "http://localhost:8080/api";
-
-    document.getElementById('productForm').onsubmit = async (e) => {
-        e.preventDefault();
-        const btn = document.getElementById('submitBtn');
-        btn.disabled = true;
-        btn.innerText = "Завантаження...";
-
-        const formData = new FormData();
-        formData.append('title', document.getElementById('title').value);
-        formData.append('price', document.getElementById('price').value);
-        formData.append('city', document.getElementById('city').value);
-        formData.append('description', document.getElementById('description').value);
-
-        // Обробка файлів
-        const f1 = document.getElementById('file1').files[0];
-        const f2 = document.getElementById('file2').files[0];
-        const f3 = document.getElementById('file3').files[0];
-
-        if (f1) formData.append('file1', f1);
-        if (f2) formData.append('file2', f2);
-        if (f3) formData.append('file3', f3);
-
-        try {
-            const response = await fetch(`${BASE_URL}/products/create`, {
-                method: 'POST',
-                body: formData,
-                credentials: 'include'
-            });
-
-            if (response.ok) {
-                alert("Товар успішно додано!");
-                location.href = 'profile.html';
-            } else if (response.status === 401 || response.status === 403) {
-                alert("Ваша сесія завершилась. Будь ласка, увійдіть знову.");
-                location.href = 'login.html';
-            } else {
-                alert("Помилка при створенні товару.");
-            }
-        } catch (error) {
-            alert("Сервер недоступний.");
-        } finally {
-            btn.disabled = false;
-            btn.innerText = "Опублікувати";
-        }
-    };
-</script>
+<script type="module" src="js/products.js"></script>
 </body>
 </html>

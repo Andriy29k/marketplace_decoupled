@@ -24,36 +24,7 @@
     <p><a href="index.html">Повернутися до товарів</a></p>
 </div>
 
-<script>
-    document.getElementById('loginForm').onsubmit = async (e) => {
-    e.preventDefault();
-    const errorMsg = document.getElementById('errorMsg');
-    const formData = new URLSearchParams();
-    formData.append('username', document.getElementById('email').value);
-    formData.append('password', document.getElementById('password').value);
-
-    try {
-        const response = await fetch('http://localhost:8080/api/login', {
-            method: 'POST',
-            body: formData,
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            credentials: 'include' // Передаємо куки
-        });
-
-        console.log("Статус логіну:", response.status);
-
-        if (response.ok) {
-            // ПЕРЕВІРКА: чи з'явилася кука?
-            console.log("Cookies:", document.cookie);
-            window.location.href = 'index.html';
-        } else {
-            errorMsg.style.display = 'block';
-        }
-    } catch (error) {
-        console.error("Помилка:", error);
-    }
-};
-</script>
+<script type="module" src="js/login.js"></script>
 
 </body>
 </html>

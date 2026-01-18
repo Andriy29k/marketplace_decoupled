@@ -1,4 +1,6 @@
-const API_URL = "http://localhost:8080/api";
+const API_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+    ? "http://localhost:8080/api"
+    : "/api";
 
 async function getProducts() {
     const response = await fetch(`${API_URL}/products`, {
@@ -7,3 +9,5 @@ async function getProducts() {
     });
     return await response.json();
 }
+
+export { API_URL, getProducts };
